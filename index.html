@@ -275,6 +275,18 @@
                 gap: 10px;
             }
         }
+        .touch-car {
+            position: fixed;
+            font-size: 2rem;
+            pointer-events: none;
+            z-index: 9999;
+            animation: carPop 0.6s ease-out forwards;
+        }
+        @keyframes carPop {
+            0% { transform: scale(0) rotate(0deg); opacity: 1; }
+            50% { transform: scale(1.2) rotate(15deg); opacity: 1; }
+            100% { transform: scale(0.8) rotate(30deg) translateX(30px); opacity: 0; }
+        }
     </style>
 </head>
 <body>
@@ -370,6 +382,16 @@
             let touchCount = 0;
             document.body.addEventListener('touchend', function(e) {
                 if (e.target.tagName === 'A') return;
+                
+                // Create racing car emoji at touch position
+                const touch = e.changedTouches[0];
+                const car = document.createElement('div');
+                car.className = 'touch-car';
+                car.textContent = '🏎️';
+                car.style.left = (touch.clientX - 16) + 'px';
+                car.style.top = (touch.clientY - 16) + 'px';
+                document.body.appendChild(car);
+                setTimeout(() => car.remove(), 600);
                 
                 touchCount++;
                 
