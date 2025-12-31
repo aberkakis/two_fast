@@ -53,9 +53,10 @@
             margin: 10px 0;
         }
         .logo-small {
-            width: 1300px;
-            height: 130px;
+            width: 80px;
+            height: 80px;
             object-fit: contain;
+            flex-shrink: 0;
         }
         .invite-header {
             display: flex;
@@ -63,9 +64,11 @@
             justify-content: center;
             gap: 15px;
             margin-bottom: 15px;
+            flex-wrap: nowrap;
         }
         .invite-header h2 {
             margin: 0;
+            white-space: nowrap;
         }
         
         @keyframes fadeIn {
@@ -255,7 +258,7 @@
                 font-size: 1rem;
             }
             h2 {
-                font-size: 1.8rem;
+                font-size: 1.2rem;
             }
             .story, .race-theme {
                 padding: 20px;
@@ -264,8 +267,12 @@
             p {
                 font-size: 1rem;
             }
-            .header-inner {
-                padding: 15px 25px;
+            .logo-small {
+                width: 50px;
+                height: 50px;
+            }
+            .invite-header {
+                gap: 10px;
             }
         }
     </style>
@@ -323,6 +330,16 @@
     <script>
         const engineSound = document.getElementById('engineSound');
         let hasStarted = false;
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+        
+        // Pause music when page loses focus
+        document.addEventListener('visibilitychange', function() {
+            if (document.hidden && hasStarted) {
+                engineSound.pause();
+            } else if (!document.hidden && hasStarted && !engineSound.muted) {
+                engineSound.play().catch(() => {});
+            }
+        });
         
         // Play engine sound on first click, then toggle mute/unmute
         document.body.addEventListener('click', function(e) {
@@ -348,23 +365,26 @@
             }
         });
         
-        // Also trigger on touch for mobile
-        document.body.addEventListener('touchstart', function(e) {
-            if (e.target.tagName === 'A') return;
-            
-            document.body.classList.add('racing');
-            setTimeout(() => {
-                document.body.classList.remove('racing');
-            }, 500);
-            
-            if (!hasStarted) {
-                engineSound.volume = 0.5;
-                engineSound.play().catch(() => {});
-                hasStarted = true;
-            } else {
-                engineSound.muted = !engineSound.muted;
-            }
-        });
+        // Touch handling for mobile - only first touch starts, second touch unmutes
+        if (isMobile) {
+            let touchCount = 0;
+            document.body.addEventListener('touchend', function(e) {
+                if (e.target.tagName === 'A') return;
+                
+                touchCount++;
+                
+                // First touch: start playing
+                if (touchCount === 1 && !hasStarted) {
+                    engineSound.volume = 0.3;
+                    engineSound.play().catch(() => {});
+                    hasStarted = true;
+                } else if (touchCount === 2 && hasStarted) {
+                    // Second touch: unmute if muted
+                    engineSound.muted = false;
+                    touchCount = 0; // Reset for next cycle
+                }
+            });
+        }
     </script>
 </body>
 </html>
